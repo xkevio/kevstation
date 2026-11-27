@@ -9,4 +9,5 @@ project(kevstation
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(kevstation src/main.cpp)
+add_executable(kevstation src/main.cpp src/mips.cpp)
+target_compile_options(kevstation PRIVATE -Wall -Wextra -pedantic)
