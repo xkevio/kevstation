@@ -13,5 +13,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # maybe: set(CMAKE_CXX_MODULE_STD ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(kevstation src/main.cpp src/mips.cpp)
+add_executable(kevstation)
+target_sources(
+  kevstation
+  PRIVATE src/main.cpp
+  PRIVATE FILE_SET CXX_MODULES FILES src/mips/mips.cppm)
+
 target_compile_options(kevstation PRIVATE -Wall -Wextra -pedantic)

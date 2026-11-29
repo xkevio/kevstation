@@ -1,8 +1,7 @@
-#include <cstdlib>
-#include <iostream>
-#include "mips.hpp"
+#include <print>
+import mips;
 
 int main() {
-  std::cout << "hello world\n";
-  return EXIT_SUCCESS;
+  std::print("hello, world");
+  return 0;
 }
