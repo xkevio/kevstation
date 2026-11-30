@@ -1,11 +1,5 @@
-module;
-
-#include <array>
-#include <bit>
-#include <cstdint>
-#include <limits>
-
 export module mips;
+import std;
 
 export {
   using u8 = std::uint8_t;
@@ -72,6 +66,7 @@ export {
       this->registers[r] = value;
       this->registers[0] = 0;
     };
+
     void set_pc(u32 value) { this->program_counter = value; }
     void set_hi(u32 value) { this->hi = value; }
     void set_lo(u32 value) { this->lo = value; }
@@ -86,10 +81,10 @@ export {
       if (OVERFLOW) {
         // TODO: trigger exception if overflow occured.
         if (!this->overflow(this->reg(rs), this->reg(rt))) {
-          this->set_reg(this->reg(rd), result);
+          this->set_reg(rd, result);
         }
       } else {
-        this->set_reg(this->reg(rd), result);
+        this->set_reg(rd, result);
       }
     }
 
@@ -103,10 +98,10 @@ export {
       if (OVERFLOW) {
         // TODO: trigger exception if overflow occured.
         if (!this->overflow(this->reg(rs), imm16)) {
-          this->set_reg(this->reg(rt), result);
+          this->set_reg(rt, result);
         }
       } else {
-        this->set_reg(this->reg(rt), result);
+        this->set_reg(rt, result);
       }
     }
 
@@ -120,10 +115,10 @@ export {
       if (OVERFLOW) {
         // TODO: trigger exception if overflow occured.
         if (this->reg(rs) >= this->reg(rt)) {
-          this->set_reg(this->reg(rd), result);
+          this->set_reg(rd, result);
         }
       } else {
-        this->set_reg(this->reg(rd), result);
+        this->set_reg(rd, result);
       }
     }
 
@@ -131,50 +126,49 @@ export {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
-      this->set_reg(this->reg(rd), this->reg(rs) & this->reg(rt));
+      this->set_reg(rd, this->reg(rs) & this->reg(rt));
     }
 
     void lor(const MipsInstruction &instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
-      this->set_reg(this->reg(rd), this->reg(rs) | this->reg(rt));
+      this->set_reg(rd, this->reg(rs) | this->reg(rt));
     }
 
     void lxor(const MipsInstruction &instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
-      this->set_reg(this->reg(rd), this->reg(rs) ^ this->reg(rt));
+      this->set_reg(rd, this->reg(rs) ^ this->reg(rt));
     }
 
     void nor(const MipsInstruction &instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
-      this->set_reg(this->reg(rd),
-                    0xFFFF'FFFF ^ (this->reg(rs) | this->reg(rt)));
+      this->set_reg(rd, 0xFFFF'FFFF ^ (this->reg(rs) | this->reg(rt)));
     }
 
     void landi(const MipsInstruction &instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
-      this->set_reg(this->reg(rt), this->reg(rs) & imm16);
+      this->set_reg(rt, this->reg(rs) & imm16);
     }
 
     void lori(const MipsInstruction &instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
-      this->set_reg(this->reg(rt), this->reg(rs) | imm16);
+      this->set_reg(rt, this->reg(rs) | imm16);
     }
 
     void lxori(const MipsInstruction &instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
-      this->set_reg(this->reg(rt), this->reg(rs) ^ imm16);
+      this->set_reg(rt, this->reg(rs) ^ imm16);
     }
 
     void sll(const MipsInstruction &instruction) {
@@ -248,11 +242,11 @@ export {
     }
 
     void mfhi(const MipsInstruction &instruction) {
-      this->set_reg(this->reg(instruction.rd()), this->hi);
+      this->set_reg(instruction.rd(), this->hi);
     }
 
     void mflo(const MipsInstruction &instruction) {
-      this->set_reg(this->reg(instruction.rd()), this->lo);
+      this->set_reg(instruction.rd(), this->lo);
     }
 
     void mthi(const MipsInstruction &instruction) {
@@ -261,6 +255,27 @@ export {
 
     void mtlo(const MipsInstruction &instruction) {
       this->set_lo(this->reg(instruction.rs()));
+    }
+
+    template <bool RETURN> void j(const MipsInstruction &instruction) {
+      auto imm26 = instruction.imm26();
+
+      if (RETURN) {
+        this->set_reg(31, this->program_counter + 8);
+      }
+
+      this->set_pc((this->program_counter & 0xF000'0000) + (imm26 << 2));
+    }
+
+    template <bool RETURN> void jr(const MipsInstruction &instruction) {
+      auto rs = instruction.rs();
+      auto rd = instruction.rd();
+
+      if (RETURN) {
+        this->set_reg(rd, this->program_counter + 8);
+      }
+
+      this->set_pc(this->reg(rs));
     }
 
     MipsR3000A() = default;
