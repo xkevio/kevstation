@@ -21,21 +21,44 @@ export {
 
   public:
     [[nodiscard]] GPCommand command() const {
-      switch (gp0.to_ulong() >> 24) {
-      case 0x01:
-      case 0x02:
-      case 0x80:
-      case 0xA0:
-      case 0xC0:
+      auto command = bitset::bits<24, 31>(this->gp0);
+
+      if (command == 0x01 || command == 0x02 || command == 0x80 ||
+          command == 0xA0 || command == 0xC0) {
         return GPCommand::DirectVramAccess;
-      case 0x03:
+      } else if (command == 0x03) {
         return GPCommand::TimingControl;
-      case 0x1F:
+      } else if (command == 0x1F) {
         return GPCommand::InterruptRequest;
-      default:
-        return GPCommand::Nop; // TODO: check for ranges which switch-case
-                               // cannot do smh
+      } else if (command >= 0x20 && command <= 0x3F) {
+        return GPCommand::RenderPoly;
+      } else if (command >= 0x40 && command <= 0x5F) {
+        return GPCommand::RenderLines;
+      } else if (command >= 0x60 && command <= 0x7F) {
+        return GPCommand::RenderRect;
+      } else if (command >= 0xE1 && command <= 0xE6) {
+        return GPCommand::RenderAttributes;
+      } else {
+        return GPCommand::Nop;
       }
+    }
+  };
+
+  class GP1 {
+  private:
+    std::bitset<32> gp1;
+  };
+
+  class GPUStat {
+  private:
+    std::bitset<32> gpustat;
+
+  public:
+    [[nodiscard]] u32 texture_page_x() const {
+      return bitset::bits<0, 3>(this->gpustat);
+    }
+    [[nodiscard]] u32 texture_page_y() const {
+      return bitset::bits<4, 4>(this->gpustat);
     }
   };
 
