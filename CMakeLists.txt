@@ -45,6 +45,6 @@ add_executable(kevstation)
 target_sources(
   kevstation
   PRIVATE src/main.cpp
-  PRIVATE FILE_SET CXX_MODULES FILES src/mips/mips.cppm)
+  PRIVATE FILE_SET CXX_MODULES FILES src/mips/mips.cppm src/bus/bus.cppm src/gpu/gpu.cppm src/util.cppm)
 
 target_compile_options(kevstation PRIVATE -Wall -Wextra -pedantic)
