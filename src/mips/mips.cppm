@@ -73,44 +73,44 @@ export {
 
       // TODO: decode and exec.
       switch (instruction.primary()) {
-      // "SPECIAL" instructions.
-      case 0x00:
-        switch (instruction.secondary()) {
+        // "SPECIAL" instructions.
         case 0x00:
-          this->sll(instruction);
+          switch (instruction.secondary()) {
+            case 0x00:
+              this->sll(instruction);
+              break;
+            case 0x25:
+              this->lor(instruction);
+              break;
+          }
           break;
-        case 0x25:
-          this->lor(instruction);
+        case 0x0F:
+          this->lui(instruction);
           break;
-        }
-        break;
-      case 0x0F:
-        this->lui(instruction);
-        break;
-      case 0x0D:
-        this->lori(instruction);
-        break;
-      case 0x2B:
-        this->sw(instruction);
-      case 0x08:
-        this->addi<true>(instruction);
-        break;
-      case 0x09:
-        this->addi<false>(instruction);
-        break;
-      case 0x02:
-        this->j<false>(instruction);
-        break;
-      // COP0 instructions.
-      case 0x10:
-        switch (instruction.rs()) {
-        case 0x04:
-          this->cop0_mtc(instruction);
+        case 0x0D:
+          this->lori(instruction);
           break;
-        }
-        break;
-      default:
-        std::println("unexpected opcode: {}", instruction.instruction());
+        case 0x2B:
+          this->sw(instruction);
+        case 0x08:
+          this->addi<true>(instruction);
+          break;
+        case 0x09:
+          this->addi<false>(instruction);
+          break;
+        case 0x02:
+          this->j<false>(instruction);
+          break;
+        // COP0 instructions.
+        case 0x10:
+          switch (instruction.rs()) {
+            case 0x04:
+              this->cop0_mtc(instruction);
+              break;
+          }
+          break;
+        default:
+          std::println("unexpected opcode: {}", instruction.instruction());
       }
 
       this->program_counter += 4;
