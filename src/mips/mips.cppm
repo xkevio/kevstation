@@ -79,27 +79,116 @@ export {
             case 0x00:
               this->sll(instruction);
               break;
+            case 0x02:
+              this->srl(instruction);
+              break;
+            case 0x03:
+              std::println("missing SRA impl");
+              break;
+            case 0x04:
+              this->sllv(instruction);
+              break;
+            case 0x06:
+              this->srlv(instruction);
+              break;
+            case 0x07:
+              std::println("missing SRAV impl");
+              break;
+            case 0x08:
+              this->jr<false>(instruction);
+              break;
+            case 0x09:
+              this->jr<true>(instruction);
+              break;
+            case 0x0C:
+            case 0x0D:
+              std::println("missing syscall/break impl");
+              break;
+            case 0x10:
+              this->mfhi(instruction);
+              break;
+            case 0x11:
+              this->mthi(instruction);
+              break;
+            case 0x12:
+              this->mflo(instruction);
+              break;
+            case 0x13:
+              this->mfhi(instruction);
+              break;
+            case 0x18:
+              this->mult(instruction);
+              break;
+            case 0x19:
+              this->multu(instruction);
+              break;
+            case 0x1A:
+              this->div(instruction);
+              break;
+            case 0x1B:
+              this->divu(instruction);
+              break;
+            case 0x20:
+              this->add<true>(instruction);
+              break;
+            case 0x21:
+              this->add<false>(instruction);
+              break;
+            case 0x22:
+              this->sub<true>(instruction);
+              break;
+            case 0x23:
+              this->sub<false>(instruction);
+              break;
+            case 0x24:
+              this->land(instruction);
+              break;
             case 0x25:
               this->lor(instruction);
               break;
+            case 0x26:
+              this->lxor(instruction);
+              break;
+            case 0x27:
+              this->nor(instruction);
+              break;
+            case 0x2A:
+              this->slt(instruction);
+              break;
+            case 0x2B:
+              this->sltu(instruction);
+              break;
+            default:
+              std::println("invalid secondary bit pattern");
+              break;
           }
           break;
-        case 0x0F:
-          this->lui(instruction);
+        case 0x02:
+          this->j<false>(instruction);
           break;
-        case 0x0D:
-          this->lori(instruction);
-          break;
-        case 0x2B:
-          this->sw(instruction);
         case 0x08:
           this->addi<true>(instruction);
           break;
         case 0x09:
           this->addi<false>(instruction);
           break;
-        case 0x02:
-          this->j<false>(instruction);
+        case 0x0A:
+          this->slti(instruction);
+          break;
+        case 0x0B:
+          this->sltiu(instruction);
+          break;
+        case 0x0C:
+          this->landi(instruction);
+          break;
+        case 0x0D:
+          this->lori(instruction);
+          break;
+        case 0x0E:
+          this->lxori(instruction);
+          break;
+        case 0x0F:
+          this->lui(instruction);
           break;
         // COP0 instructions.
         case 0x10:
@@ -109,8 +198,12 @@ export {
               break;
           }
           break;
+        case 0x2B:
+          this->sw(instruction);
+          break;
         default:
           std::println("unexpected opcode: {}", instruction.instruction());
+          break;
       }
 
       this->program_counter += 4;
@@ -306,6 +399,45 @@ export {
 
     void mtlo(const MipsInstruction& instruction) {
       this->set_lo(this->reg(instruction.rs()));
+    }
+
+    void slt(const MipsInstruction& instruction) {
+      auto rd = instruction.rd();
+      auto rs = instruction.rt();
+      auto rt = instruction.rs();
+
+      auto rs_signed = static_cast<i32>(this->reg(rs));
+      auto rt_signed = static_cast<i32>(this->reg(rt));
+
+      this->set_reg(rd, rs_signed < rt_signed);
+    }
+
+    void sltu(const MipsInstruction& instruction) {
+      auto rd = instruction.rd();
+      auto rs = instruction.rt();
+      auto rt = instruction.rs();
+
+      this->set_reg(rd, this->reg(rs) < this->reg(rt));
+    }
+
+    void slti(const MipsInstruction& instruction) {
+      auto rs = instruction.rt();
+      auto rt = instruction.rs();
+      auto imm16 = instruction.imm16();
+
+      auto rs_signed = static_cast<i32>(this->reg(rs));
+      auto imm_signed = static_cast<i32>(static_cast<i16>(imm16));
+
+      this->set_reg(rt, rs_signed < imm_signed);
+    }
+
+    void sltiu(const MipsInstruction& instruction) {
+      auto rs = instruction.rt();
+      auto rt = instruction.rs();
+      auto imm16 = instruction.imm16();
+
+      this->set_reg(rt,
+                    this->reg(rs) < static_cast<u32>(static_cast<i16>(imm16)));
     }
 
     template <bool RETURN> void j(const MipsInstruction& instruction) {
