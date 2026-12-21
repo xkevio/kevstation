@@ -62,7 +62,7 @@ export {
     void set_hi(u32 value) { this->hi = value; }
     void set_lo(u32 value) { this->lo = value; }
 
-    template <bool OVERFLOW> void add(const MipsInstruction &instruction) {
+    template <bool OVERFLOW> void add(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto rs = instruction.rs();
@@ -79,7 +79,7 @@ export {
       }
     }
 
-    template <bool OVERFLOW> void addi(const MipsInstruction &instruction) {
+    template <bool OVERFLOW> void addi(const MipsInstruction& instruction) {
       auto rt = instruction.rt();
       auto rs = instruction.rs();
       auto imm16 = static_cast<u16>(instruction.imm16());
@@ -96,7 +96,7 @@ export {
       }
     }
 
-    template <bool OVERFLOW> void sub(const MipsInstruction &instruction) {
+    template <bool OVERFLOW> void sub(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto rs = instruction.rs();
@@ -113,84 +113,84 @@ export {
       }
     }
 
-    void land(const MipsInstruction &instruction) {
+    void land(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       this->set_reg(rd, this->reg(rs) & this->reg(rt));
     }
 
-    void lor(const MipsInstruction &instruction) {
+    void lor(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       this->set_reg(rd, this->reg(rs) | this->reg(rt));
     }
 
-    void lxor(const MipsInstruction &instruction) {
+    void lxor(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       this->set_reg(rd, this->reg(rs) ^ this->reg(rt));
     }
 
-    void nor(const MipsInstruction &instruction) {
+    void nor(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       this->set_reg(rd, 0xFFFF'FFFF ^ (this->reg(rs) | this->reg(rt)));
     }
 
-    void landi(const MipsInstruction &instruction) {
+    void landi(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
       this->set_reg(rt, this->reg(rs) & imm16);
     }
 
-    void lori(const MipsInstruction &instruction) {
+    void lori(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
       this->set_reg(rt, this->reg(rs) | imm16);
     }
 
-    void lxori(const MipsInstruction &instruction) {
+    void lxori(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
       auto imm16 = instruction.imm16();
       this->set_reg(rt, this->reg(rs) ^ imm16);
     }
 
-    void sll(const MipsInstruction &instruction) {
+    void sll(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto imm = instruction.imm5();
       this->set_reg(rd, this->reg(rt) << imm);
     }
 
-    void srl(const MipsInstruction &instruction) {
+    void srl(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto imm = instruction.imm5();
       this->set_reg(rd, this->reg(rt) >> imm);
     }
 
-    void sllv(const MipsInstruction &instruction) {
+    void sllv(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto rs = instruction.rs();
       this->set_reg(rd, this->reg(rt) << (this->reg(rs) & 0x1F));
     }
 
-    void srlv(const MipsInstruction &instruction) {
+    void srlv(const MipsInstruction& instruction) {
       auto rd = instruction.rd();
       auto rt = instruction.rt();
       auto rs = instruction.rs();
       this->set_reg(rd, this->reg(rt) >> (this->reg(rs) & 0x1F));
     }
 
-    void mult(const MipsInstruction &instruction) {
+    void mult(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
 
@@ -201,7 +201,7 @@ export {
       this->set_lo(result & 0xFFFF'FFFF);
     }
 
-    void multu(const MipsInstruction &instruction) {
+    void multu(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
 
@@ -211,7 +211,7 @@ export {
       this->set_lo(result & 0xFFFF'FFFF);
     }
 
-    void div(const MipsInstruction &instruction) {
+    void div(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
 
@@ -224,7 +224,7 @@ export {
       this->set_hi(hi);
     }
 
-    void divu(const MipsInstruction &instruction) {
+    void divu(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rt = instruction.rt();
 
@@ -232,23 +232,23 @@ export {
       this->set_hi(this->reg(rs) % this->reg(rt));
     }
 
-    void mfhi(const MipsInstruction &instruction) {
+    void mfhi(const MipsInstruction& instruction) {
       this->set_reg(instruction.rd(), this->hi);
     }
 
-    void mflo(const MipsInstruction &instruction) {
+    void mflo(const MipsInstruction& instruction) {
       this->set_reg(instruction.rd(), this->lo);
     }
 
-    void mthi(const MipsInstruction &instruction) {
+    void mthi(const MipsInstruction& instruction) {
       this->set_hi(this->reg(instruction.rs()));
     }
 
-    void mtlo(const MipsInstruction &instruction) {
+    void mtlo(const MipsInstruction& instruction) {
       this->set_lo(this->reg(instruction.rs()));
     }
 
-    template <bool RETURN> void j(const MipsInstruction &instruction) {
+    template <bool RETURN> void j(const MipsInstruction& instruction) {
       auto imm26 = instruction.imm26();
 
       if (RETURN) {
@@ -258,7 +258,7 @@ export {
       this->set_pc((this->program_counter & 0xF000'0000) + (imm26 << 2));
     }
 
-    template <bool RETURN> void jr(const MipsInstruction &instruction) {
+    template <bool RETURN> void jr(const MipsInstruction& instruction) {
       auto rs = instruction.rs();
       auto rd = instruction.rd();
 
